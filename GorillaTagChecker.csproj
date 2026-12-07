@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GameDir Condition="'$(GameDir)' == ''">$(GorillaTagDir)</GameDir>
+    <InstallToGame Condition="'$(InstallToGame)' == ''">false</InstallToGame>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx" Condition="Exists('$(GameDir)/BepInEx/core/BepInEx.dll')">
+      <HintPath>$(GameDir)/BepInEx/core/BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule" Condition="Exists('$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.CoreModule.dll')">
+      <HintPath>$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.IMGUIModule" Condition="Exists('$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.IMGUIModule.dll')">
+      <HintPath>$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.IMGUIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule" Condition="Exists('$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.InputLegacyModule.dll')">
+      <HintPath>$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="ValidateGameReferences" BeforeTargets="ResolveReferences">
+    <Error
+      Condition="'$(GameDir)' == ''"
+      Text="Set GameDir to your Gorilla Tag installation folder, for example: dotnet build -p:GameDir=&quot;C:\Program Files (x86)\Steam\steamapps\common\Gorilla Tag&quot;." />
+    <Error
+      Condition="!Exists('$(GameDir)/BepInEx/core/BepInEx.dll')"
+      Text="BepInEx 5 was not found under '$(GameDir)'. Install a compatible BepInEx 5 build or provide the correct game directory." />
+    <Error
+      Condition="!Exists('$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.CoreModule.dll')"
+      Text="Unity assemblies were not found under '$(GameDir)'. Check that GameDir points to your current Gorilla Tag installation." />
+    <Error
+      Condition="!Exists('$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.IMGUIModule.dll')"
+      Text="UnityEngine.IMGUIModule.dll was not found in the selected Gorilla Tag installation." />
+    <Error
+      Condition="!Exists('$(GameDir)/Gorilla Tag_Data/Managed/UnityEngine.InputLegacyModule.dll')"
+      Text="UnityEngine.InputLegacyModule.dll was not found in the selected Gorilla Tag installation." />
+  </Target>
+
+  <Target
+    Name="InstallPluginToGame"
+    AfterTargets="Build"
+    Condition="'$(InstallToGame)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error
+      Condition="'$(GameDir)' == ''"
+      Text="Set GameDir before installing the plugin into the game." />
+    <MakeDir Directories="$(GameDir)/BepInEx/plugins" />
+    <Copy
+      SourceFiles="$(TargetPath)"
+      DestinationFolder="$(GameDir)/BepInEx/plugins"
+      SkipUnchangedFiles="true" />
+    <Message
+      Importance="high"
+      Text="Installed GorillaTagChecker.dll to $(GameDir)/BepInEx/plugins." />
+  </Target>
+</Project>
